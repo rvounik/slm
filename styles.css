@@ -1,0 +1,260 @@
+/* ---------------------------------------------------------------------------
+   slm — small language model
+   Plain CSS, no framework. ChatGPT/Claude-ish: header on top, two equal panes.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --bg:        #0f1117;
+  --bg-panel:  #171a23;
+  --bg-panel2: #1d212c;
+  --border:    #2a2f3a;
+  --text:      #e6e8ee;
+  --text-dim:  #9aa3b2;
+  --accent:    #7c9cff;
+  --accent-2:  #4ad6a0;
+  --user-bg:   #2a3354;
+  --bot-bg:    #1f2530;
+  --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---- Header ------------------------------------------------------------- */
+.app-header {
+  flex: 0 0 auto;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #131722, #0f1117);
+  text-align: center;
+}
+.app-header h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+.app-header .subtitle {
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 16px;
+}
+.app-header .tagline {
+  margin: 4px 0 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* temperature control */
+.controls {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.controls label {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.controls .temp-end { font-style: italic; opacity: 0.8; }
+.controls input[type="range"] {
+  width: 200px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.controls .temp-val {
+  font-family: var(--mono);
+  color: var(--text);
+  min-width: 34px;
+  text-align: right;
+}
+
+/* ---- Two panes (50% / 50%) --------------------------------------------- */
+.panes {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;            /* allows children to scroll */
+}
+.pane {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.pane-chat { border-right: 1px solid var(--border); }
+
+.pane-title {
+  flex: 0 0 auto;
+  padding: 10px 18px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pane-body {
+  flex: 1 1 auto;
+  overflow-y: auto;         /* both panes scroll */
+  padding: 18px;
+}
+
+/* ---- Conversation (left) ----------------------------------------------- */
+.conversation { display: flex; flex-direction: column; gap: 14px; }
+
+.bubble {
+  max-width: 85%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  line-height: 1.5;
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  animation: pop 0.18s ease-out;
+}
+.bubble .who {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+  opacity: 0.7;
+}
+.bubble.user {
+  align-self: flex-end;
+  background: var(--user-bg);
+  border: 1px solid #38427a;
+  border-bottom-right-radius: 4px;
+}
+.bubble.bot {
+  align-self: flex-start;
+  background: var(--bot-bg);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.bubble.bot.thinking { color: var(--text-dim); font-style: italic; }
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Input row --------------------------------------------------------- */
+.input-row {
+  display: flex;
+  gap: 8px;
+  align-self: stretch;
+  margin-top: 4px;
+  animation: pop 0.18s ease-out;
+}
+.input-row textarea {
+  flex: 1 1 auto;
+  resize: none;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel2);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.4;
+  outline: none;
+}
+.input-row textarea:focus { border-color: var(--accent); }
+.input-row textarea:disabled { opacity: 0.5; }
+
+.input-row button {
+  flex: 0 0 auto;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent);
+  color: #0f1117;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+.input-row button:hover { filter: brightness(1.08); }
+.input-row button:disabled { opacity: 0.4; cursor: default; }
+
+.hint {
+  align-self: center;
+  color: var(--text-dim);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* ---- Log (right) ------------------------------------------------------- */
+.log {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.log-line {
+  padding: 1px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: pop 0.12s ease-out;
+}
+.log-time { color: #5b6373; margin-right: 8px; }
+.log-line.info    { color: var(--text-dim); }
+.log-line.step    { color: var(--text); }
+.log-line.data    { color: var(--accent); }
+.log-line.success { color: var(--accent-2); }
+.log-line.warn    { color: #e8c06a; }
+.log-line.muted   { color: #5b6373; }
+.log-line.header  {
+  color: var(--accent);
+  font-weight: 700;
+  margin-top: 10px;
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+}
+.log-line.header:first-child { margin-top: 0; border-top: none; padding-top: 0; }
+.log-line .em { color: #fff; font-weight: 700; }
+
+.clear-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.clear-btn:hover { color: var(--text); border-color: var(--text-dim); }
+
+/* ---- Scrollbars -------------------------------------------------------- */
+.pane-body::-webkit-scrollbar { width: 10px; }
+.pane-body::-webkit-scrollbar-thumb {
+  background: #2a2f3a; border-radius: 6px;
+}
+.pane-body::-webkit-scrollbar-thumb:hover { background: #3a414f; }

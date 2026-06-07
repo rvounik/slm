@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>slm — small language model</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>slm <span class="subtitle">small language model</span></h1>
+    <p class="tagline">a tiny demo of how a language model predicts the next word</p>
+    <div class="controls">
+      <label for="temp">temperature</label>
+      <span class="temp-end">coherent</span>
+      <input id="temp" type="range" min="0" max="1.2" step="0.05" value="0.5">
+      <span class="temp-end">wild</span>
+      <output id="tempValue" class="temp-val">0.50</output>
+    </div>
+  </header>
+
+  <main class="panes">
+    <!-- LEFT: the conversation -->
+    <section class="pane pane-chat" aria-label="Conversation">
+      <div class="pane-title">Conversation</div>
+      <div id="conversation" class="pane-body conversation">
+        <!-- turns are injected here by app.js -->
+      </div>
+    </section>
+
+    <!-- RIGHT: the verbose log -->
+    <section class="pane pane-log" aria-label="Model log">
+      <div class="pane-title">
+        Model log
+        <button id="clearLog" class="clear-btn" type="button" title="Clear the log">clear</button>
+      </div>
+      <div id="log" class="pane-body log">
+        <!-- log lines are injected here by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
